@@ -28,6 +28,18 @@ Expected output for the deposited file:
 Heavy atoms: 31 (C=25, N=3, O=3)
 ```
 
+## Inspect the archived predictions
+
+The historical SwissDock/Vina output contains 17 models against PD-L1 chains C and D. Model 1 has the lowest reported Vina score (−10.802 kcal/mol). This is the scoring function's ranking; pose agreement requires a separate coordinate comparison. See the [17-model score table](archived_scores.csv).
+
+With the two original SwissDock output files, regenerate the table from the numbered MODEL blocks and receptor C-alpha records:
+
+```sh
+python inspect_run.py vina_dock.pdbqt system.pdbqt
+```
+
+The original coursework archive is kept locally. Readers can inspect the derived table directly or use the parser with their own compatible files. Archive fingerprints and provenance are recorded in [SOURCES.md](SOURCES.md).
+
 ## What comes next
 
 The original coursework produced SwissDock/Vina poses. This first release identifies the experimental ligand and verifies its atom count. The next analysis will align the receptor, establish atom correspondence with the archived rank-one ligand and compare the poses in that coordinate frame. The pose deviation remains to be calculated and checked for this release.

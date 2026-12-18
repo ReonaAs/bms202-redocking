@@ -7,3 +7,10 @@
 **Coursework.** The starting point was Keyi Zhao’s BIO220 structural bioinformatics coursework at Xi’an Jiaotong-Liverpool University. That work included a SwissDock/Vina redocking run and a visual comparison. The experimental structure is credited to its depositors.
 
 **Portfolio adaptation, 17 December 2026.** The first release documents the reference selection and provides a Python check for it. Codex drafted the documentation and script and ran the check against the locally archived 5J89 deposition. The docking run predates this adaptation.
+
+## Archived run audit, 18 December 2026
+
+Codex assisted with parsing the saved SwissDock/Vina export and checking its receptor chain identifiers. The deposited results are derived scores. The input files below identify the local export by SHA-256.
+
+- vina_dock.pdbqt — 121aff8fbb1004a95bc41b215fdc213ceda50f48eebd9a1c401272e8ebec4027
+- system.pdbqt — dd396ecb2e87ad4d2e7fd4e6487c73488139f8008b2282509197b15b23305233
