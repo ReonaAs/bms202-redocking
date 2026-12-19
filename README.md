@@ -40,8 +40,20 @@ python inspect_run.py vina_dock.pdbqt system.pdbqt
 
 The original coursework archive is kept locally. Readers can inspect the derived table directly or use the parser with their own compatible files. Archive fingerprints and provenance are recorded in [SOURCES.md](SOURCES.md).
 
+## Which ligand atoms correspond?
+
+Two assignments preserve the element identities and all 33 heavy-atom bonds. The [atom table](atom_correspondence.csv) lists both assignments for all 31 experimental atoms. The [bond table](ligand_bonds.csv) comes from the archived input SDF. To link its indices to model 1, each SDF heavy atom was matched by element and input coordinates (within 0.002 Å) to a unique atom in the prepared ligand PDBQT. Model 1 retains those serials and elements.
+
+Save the [6GX chemical component JSON](https://data.rcsb.org/rest/v1/core/chemcomp/6GX) as `6GX.json`, then check that both assignments preserve its heavy-atom connectivity:
+
+```sh
+python check_correspondence.py 6GX.json
+```
+
+The check compares bond endpoints. The SDF bond-order column is included for inspection; aromatic bond-order conventions are outside this check.
+
 ## What comes next
 
-The original coursework produced SwissDock/Vina poses. This first release identifies the experimental ligand and verifies its atom count. The next analysis will align the receptor, establish atom correspondence with the archived rank-one ligand and compare the poses in that coordinate frame. The pose deviation remains to be calculated and checked for this release.
+The next release will report the coordinate deviations for both assignments after receptor alignment, together with a pose overlay.
 
 See [sources and contributions](SOURCES.md) for data credit and the origin of the comparison.

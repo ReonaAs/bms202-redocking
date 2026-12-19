@@ -14,3 +14,7 @@ Codex assisted with parsing the saved SwissDock/Vina export and checking its rec
 
 - vina_dock.pdbqt — 121aff8fbb1004a95bc41b215fdc213ceda50f48eebd9a1c401272e8ebec4027
 - system.pdbqt — dd396ecb2e87ad4d2e7fd4e6487c73488139f8008b2282509197b15b23305233
+
+## Atom correspondence, 19 December 2026
+
+The reference bond endpoints come from the RCSB Chemical Component Dictionary entry for 6GX. The prediction-side bond endpoints and orders were extracted from the archived SwissDock input smiles.sdf, matched to ligand.pdbqt serials and checked against model 1. Codex assisted with the extraction, graph comparison and reproducibility check. This audit uses explicit input bonds independently of the earlier coordinate-distance inference.
