@@ -52,8 +52,16 @@ python check_correspondence.py 6GX.json
 
 The check compares bond endpoints. The SDF bond-order column is included for inspection; aromatic bond-order conventions are outside this check.
 
-## What comes next
+## How far is model 1 from the experimental pose?
 
-The next release will report the coordinate deviations for both assignments after receptor alignment, together with a pose overlay.
+The smaller heavy-atom RMSD is **3.8453 Å**. The alternative mapping gives **3.9420 Å**. Both use the same 31 ligand atoms and the same rigid fit of 249 receptor C-alpha pairs on chains C and D (receptor RMSD 0.00000 Å to the reported precision). The ligand follows the receptor transformation without a separate ligand fit. These measurements describe model 1 of this archived run.
+
+The [summary](results/pose_rmsd.csv) labels the two RMSDs by their columns in the atom correspondence table. To check either value from the [per-atom distances](results/pose_distances.csv), square the 31 distances in that column, take their mean, then take the square root.
+
+To regenerate both tables from the experimental PDB and the archived receptor and pose files, run with Python and NumPy:
+
+```sh
+python measure_pose.py 5J89.pdb system.pdbqt vina_dock.pdbqt results
+```
 
 See [sources and contributions](SOURCES.md) for data credit and the origin of the comparison.
