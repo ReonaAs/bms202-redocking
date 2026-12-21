@@ -56,6 +56,10 @@ The check compares bond endpoints. The SDF bond-order column is included for ins
 
 The smaller heavy-atom RMSD is **3.8453 Å**. The alternative mapping gives **3.9420 Å**. Both use the same 31 ligand atoms and the same rigid fit of 249 receptor C-alpha pairs on chains C and D (receptor RMSD 0.00000 Å to the reported precision). The ligand follows the receptor transformation without a separate ligand fit. These measurements describe model 1 of this archived run.
 
+![Experimental and predicted BMS-202 poses projected onto a common plane, with the two positions of atom C12 circled](results/pose_overlay.png)
+
+The overlay uses the lower-RMSD mapping and a shared projection onto the crystal ligand’s first two principal axes. The circled positions mark C12, the heavy atom with the largest 3D displacement (10.79 Å). The dotted line shows its projected displacement; the values beneath the plot use all three dimensions.
+
 The [summary](results/pose_rmsd.csv) labels the two RMSDs by their columns in the atom correspondence table. To check either value from the [per-atom distances](results/pose_distances.csv), square the 31 distances in that column, take their mean, then take the square root.
 
 To regenerate both tables from the experimental PDB and the archived receptor and pose files, run with Python and NumPy:
@@ -63,5 +67,7 @@ To regenerate both tables from the experimental PDB and the archived receptor an
 ```sh
 python measure_pose.py 5J89.pdb system.pdbqt vina_dock.pdbqt results
 ```
+
+With Matplotlib installed, append `--plot` to the command to regenerate the overlay from the same aligned coordinates.
 
 See [sources and contributions](SOURCES.md) for data credit and the origin of the comparison.

@@ -19,7 +19,41 @@ def rms(delta):
     return np.sqrt(np.mean(np.sum(delta ** 2, axis=1)))
 
 
-def measure(reference, receptor, poses, output):
+def draw_overlay(reference_xyz, pose_xyz, rows, path):
+    from matplotlib.figure import Figure
+
+    center = reference_xyz.mean(axis=0)
+    _, _, axes = np.linalg.svd(reference_xyz - center, full_matrices=False)
+    serial_index = {int(row["model_1_serial"]): i for i, row in enumerate(rows)}
+    with Path(__file__).with_name("ligand_bonds.csv").open() as stream:
+        bonds = [[serial_index[int(b[key])] for key in ("serial_a", "serial_b")]
+                 for b in csv.DictReader(stream)]
+    fig = Figure(figsize=(8, 5.2), layout="constrained")
+    ax = fig.subplots()
+    projections = []
+    for xyz_data, label, color, style, marker in [
+        (reference_xyz, "5J89 crystal pose", "#08796c", "-", "o"),
+        (pose_xyz, "Vina model 1", "#b34c20", "--", "^"),
+    ]:
+        xy = (xyz_data - center) @ axes[:2].T
+        projections.append(xy)
+        for pair in bonds:
+            ax.plot(*xy[pair].T, color=color, linestyle=style, linewidth=1.5)
+        ax.scatter(*xy.T, color=color, marker=marker, s=20, label=label, zorder=3)
+    distances = np.linalg.norm(reference_xyz - pose_xyz, axis=1)
+    i = int(np.argmax(distances))
+    ends = np.array([xy[i] for xy in projections])
+    ax.plot(*ends.T, color="#62656a", linestyle=":", linewidth=1.2)
+    ax.scatter(*ends.T, s=90, facecolor="none", edgecolor="#43464c", zorder=4)
+    ax.set(aspect="equal", xlabel="Crystal-pose principal axis 1 (Å)",
+           ylabel="Crystal-pose principal axis 2 (Å)", title="BMS-202 after PD-L1 alignment")
+    fig.supxlabel(f"Ringed atom: {rows[i]['reference_atom']}   |   3D displacement: {distances[i]:.2f} Å"
+                  f"   |   3D heavy-atom RMSD: {rms(reference_xyz - pose_xyz):.2f} Å", fontsize=10)
+    ax.legend(loc="best")
+    fig.savefig(path, dpi=160)
+
+
+def measure(reference, receptor, poses, output, plot=False):
     raw = reference.read_text(encoding="ascii").splitlines()
     exp_ca = receptor_ca(raw)
     run_ca = receptor_ca(receptor.read_text(encoding="ascii").splitlines())
@@ -52,9 +86,12 @@ def measure(reference, receptor, poses, output):
         ids = [int(row[column]) for row in rows]
         if set(ids) != set(pose) or len(set(ids)) != len(rows):
             raise ValueError(f"Pose atom serials disagree with {column}.")
-        delta = align(np.array([pose[n] for n in ids])) - r
+        aligned_pose = align(np.array([pose[n] for n in ids]))
+        delta = aligned_pose - r
         values.append(rms(delta))
         distances.append(np.linalg.norm(delta, axis=1))
+        if plot and column == "model_1_serial":
+            draw_overlay(r, aligned_pose, rows, output / "pose_overlay.png")
     with (output/"pose_distances.csv").open("w", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["reference_atom", "model_1_distance_A", "alternative_distance_A"])
@@ -69,7 +106,8 @@ def measure(reference, receptor, poses, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plot", action="store_true", help="Also render the ligand overlay (requires Matplotlib)")
     for name in ("reference", "receptor", "poses", "output"):
         parser.add_argument(name, type=Path)
     args = parser.parse_args()
-    measure(args.reference, args.receptor, args.poses, args.output)
+    measure(args.reference, args.receptor, args.poses, args.output, args.plot)
