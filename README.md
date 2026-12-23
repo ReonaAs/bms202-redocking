@@ -2,6 +2,10 @@
 
 How closely does the top-ranked archived docking pose reproduce the position of BMS-202 in the experimental PD-L1 dimer? This structural bioinformatics case study grew out of BIO220 coursework at Xi’an Jiaotong-Liverpool University.
 
+**Result.** After aligning the receptor, the 31 ligand heavy atoms differ from the crystal pose by **3.85 Å RMSD** under the lower-deviation mapping. The largest displacement is at C12 (**10.79 Å**). [Pose overlay](results/pose_overlay.png) · [Numerical results](results/pose_rmsd.csv) · [Data sources and contributions](SOURCES.md)
+
+**Quick check from a fresh clone.** Run `python check_results.py` from the repository directory. Python 3 alone can verify both RMSDs from the published atom distances (3.8453 and 3.9420 Å). This checks the reported arithmetic. Regenerating the distances and figure from coordinates additionally requires the archived docking files described below.
+
 ## Start with the experimental reference
 
 The crystal entry contains two copies of ligand 6GX. Selecting both would mix coordinates from two distinct binding sites. The coursework comparison used PD-L1 receptor chains C and D and the ligand on chain C. These are **author chain identifiers** in the legacy PDB file. [RCSB PDB entry 5J89](https://www.rcsb.org/structure/5J89)
@@ -69,5 +73,11 @@ python measure_pose.py 5J89.pdb system.pdbqt vina_dock.pdbqt results
 ```
 
 With Matplotlib installed, append `--plot` to the command to regenerate the overlay from the same aligned coordinates.
+
+## Interpretation and reproduction
+
+The top score identifies which of the 17 archived models Vina ranked first. The aligned distances show a localized deviation at C12. This single ligand–receptor case supports a comparison with one crystal structure; evaluating docking accuracy across targets or estimating experimental affinity would require separate evidence.
+
+On 23 December 2026, the checks were run from a clean checkout using Python 3.13.1, NumPy 2.5.0 and Matplotlib 3.11.0. The public tables support the quick check above. For the coordinate-level check, local archive copies of the two inputs listed in SOURCES.md were used alongside 5J89. The run reproduced the score table, both distance summaries and the overlay.
 
 See [sources and contributions](SOURCES.md) for data credit and the origin of the comparison.
